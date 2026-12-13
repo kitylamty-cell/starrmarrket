@@ -28,16 +28,27 @@ def init_db():
             seller TEXT NOT NULL,
             rating REAL NOT NULL,
             badge TEXT,
+            delivery_type TEXT NOT NULL DEFAULT 'Автовыдача 24/7',
+            instruction TEXT NOT NULL DEFAULT 'Введите полученный демо-код в соответствующем разделе лаунчера или клиента.',
             description TEXT NOT NULL DEFAULT 'Демо-лот для проверки интерфейса маркетплейса starrmarrket.'
         )
     """)
 
-    # На случай если база уже существовала без колонки description
     columns = [row["name"] for row in c.execute("PRAGMA table_info(items)").fetchall()]
     if "description" not in columns:
         c.execute("""
             ALTER TABLE items
             ADD COLUMN description TEXT NOT NULL DEFAULT 'Демо-лот для проверки интерфейса маркетплейса starrmarrket.'
+        """)
+    if "delivery_type" not in columns:
+        c.execute("""
+            ALTER TABLE items
+            ADD COLUMN delivery_type TEXT NOT NULL DEFAULT 'Автовыдача 24/7'
+        """)
+    if "instruction" not in columns:
+        c.execute("""
+            ALTER TABLE items
+            ADD COLUMN instruction TEXT NOT NULL DEFAULT 'Введите полученный демо-код в соответствующем разделе лаунчера или клиента.'
         """)
 
     c.execute("SELECT COUNT(*) FROM items")
@@ -51,6 +62,8 @@ def init_db():
                 "ProSeller_RU",
                 4.9,
                 "Мгновенно",
+                "Подарок / Автовыдача",
+                "Добавьте тестовый аккаунт в друзья в Fortnite и примените демо-ваучер из заказа.",
                 "Тестовая подарочная выдача в-баксов и боевого пропуска. После симуляции оплаты появится демонстрационный код."
             ),
             (
@@ -61,6 +74,8 @@ def init_db():
                 "SkinMaster",
                 5.0,
                 "Топ продаж",
+                "Обмен / Демо-выдача",
+                "Проверьте трейд-ссылку в профиле и скопируйте тестовый код подтверждения.",
                 "Демонстрационная карточка редкого предмета CS2. Реальный обмен трейдом не проводится."
             ),
             (
@@ -71,6 +86,8 @@ def init_db():
                 "TeyvatShop",
                 4.8,
                 "Гарантия",
+                "Данные аккаунта",
+                "Используйте выданный демо-код в качестве шаблона данных для входа и смены почты.",
                 "Тестовый лот аккаунта высокого ранга с привязкой к почте и полным доступом в демо-сценарии."
             ),
             (
@@ -81,6 +98,8 @@ def init_db():
                 "DigitalFox",
                 4.9,
                 "Без входа",
+                "Активация без входа",
+                "Укажите @username в заявке и примените тестовый код активации.",
                 "Демо-оформление подписки без передачи пароля от аккаунта. Выдаётся тестовый ваучер."
             ),
             (
@@ -91,6 +110,8 @@ def init_db():
                 "FastPay",
                 5.0,
                 "Автовыдача",
+                "Пополнение по логину",
+                "Убедитесь, что указан логин Steam (не никнейм), и сохраните демо-квитанцию.",
                 "Тестовое пополнение баланса аккаунта Steam с мгновенной генерацией демо-квитанции."
             ),
             (
@@ -101,12 +122,14 @@ def init_db():
                 "GameKeyStore",
                 4.7,
                 "Лицензия",
+                "Ключ активации",
+                "Откройте клиент Steam → «Добавить игру» → «Активировать через Steam...» и вставьте ключ.",
                 "Демонстрационный ключ дополнения. Подойдёт для проверки автовыдачи и раздела «Мои покупки»."
             ),
         ]
         c.executemany("""
-            INSERT INTO items (title, game, category, price, seller, rating, badge, description)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO items (title, game, category, price, seller, rating, badge, delivery_type, instruction, description)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, demo_items)
     conn.commit()
     conn.close()
@@ -123,7 +146,10 @@ def index():
 @app.route("/api/buy/<int:item_id>", methods=["POST"])
 def buy_item(item_id):
     conn = get_db_connection()
-    item = conn.execute("SELECT id, title, price FROM items WHERE id = ?", (item_id,)).fetchone()
+    item = conn.execute(
+        "SELECT id, title, price, instruction FROM items WHERE id = ?",
+        (item_id,)
+    ).fetchone()
     conn.close()
     if not item:
         return jsonify({"status": "error", "message": "Товар не найден"}), 404
@@ -132,12 +158,16 @@ def buy_item(item_id):
         "".join(random.choices(string.ascii_uppercase + string.digits, k=4))
         for _ in range(4)
     )
-    delivery_text = f"STARR-DEMO-{fake_key} (Товар: {item['title']} | Активация в демо-лаунчере)"
+    order_id = f"SM-{random.randint(100000, 999999)}"
+    key_code = f"STARR-DEMO-{fake_key}"
+    delivery_text = f"{key_code} | Заказ №{order_id} | Товар: {item['title']}"
     return jsonify({
         "status": "success",
         "message": "Демо-оплата прошла успешно!",
+        "order_id": order_id,
+        "key_code": key_code,
         "delivery_data": delivery_text,
-        "key_code": f"STARR-DEMO-{fake_key}"
+        "instruction": item["instruction"]
     })
 
 
@@ -148,6 +178,10 @@ def add_item():
     game = str(data.get("game", "")).strip() or "CS2"
     category = str(data.get("category", "")).strip() or "Разное"
     seller = str(data.get("seller", "")).strip() or "StarUser"
+    delivery_type = str(data.get("delivery_type", "")).strip() or "Автовыдача 24/7"
+    instruction = str(data.get("instruction", "")).strip() or (
+        "Скопируйте выданный демо-код и проверьте его в разделе «Мои покупки»."
+    )
     description = str(data.get("description", "")).strip() or (
         "Пользовательский демо-лот в starrmarrket. Создан для проверки витрины, чата и покупки."
     )
@@ -163,8 +197,8 @@ def add_item():
     conn = get_db_connection()
     c = conn.cursor()
     c.execute("""
-        INSERT INTO items (title, game, category, price, seller, rating, badge, description)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO items (title, game, category, price, seller, rating, badge, delivery_type, instruction, description)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (
         title[:120],
         game[:40],
@@ -173,6 +207,8 @@ def add_item():
         seller[:30],
         5.0,
         "Новинка",
+        delivery_type[:40],
+        instruction[:300],
         description[:500]
     ))
     conn.commit()
