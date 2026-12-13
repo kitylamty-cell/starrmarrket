@@ -34,23 +34,6 @@ def init_db():
         )
     """)
 
-    columns = [row["name"] for row in c.execute("PRAGMA table_info(items)").fetchall()]
-    if "description" not in columns:
-        c.execute("""
-            ALTER TABLE items
-            ADD COLUMN description TEXT NOT NULL DEFAULT 'Демо-лот для проверки интерфейса маркетплейса starrmarrket.'
-        """)
-    if "delivery_type" not in columns:
-        c.execute("""
-            ALTER TABLE items
-            ADD COLUMN delivery_type TEXT NOT NULL DEFAULT 'Автовыдача 24/7'
-        """)
-    if "instruction" not in columns:
-        c.execute("""
-            ALTER TABLE items
-            ADD COLUMN instruction TEXT NOT NULL DEFAULT 'Введите полученный демо-код в соответствующем разделе лаунчера или клиента.'
-        """)
-
     c.execute("SELECT COUNT(*) FROM items")
     if c.fetchone()[0] == 0:
         demo_items = [
