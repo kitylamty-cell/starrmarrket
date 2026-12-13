@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>starrmarrket — Звёздный маркетплейс цифровых товаров</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #050508;
+            color: #f8fafc;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(254, 240, 138, 0.08) 0%, transparent 35%),
+                radial-gradient(circle at 85% 20%, rgba(250, 204, 21, 0.06) 0%, transparent 40%),
+                radial-gradient(rgba(254, 249, 195, 0.22) 1px, transparent 0),
+                radial-gradient(rgba(250, 204, 21, 0.14) 1px, transparent 0);
+            background-size: 100% 100%, 100% 100%, 90px 90px, 145px 145px;
+            background-position: 0 0, 0 0, 0 0, 35px 50px;
+        }
+        .brand-font { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+        .star-card {
+            background: rgba(13, 14, 20, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(254, 240, 138, 0.14);
+        }
+        .star-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(254, 240, 138, 0.55);
+            box-shadow: 0 12px 28px -8px rgba(250, 204, 21, 0.18);
+        }
+        .lemon-btn {
+            background-color: #fef08a;
+            color: #09090b;
+        }
+        .lemon-btn:hover {
+            background-color: #fde047;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Плашка демо-режима -->
+    <div class="bg-[#0c0d12] border-b border-yellow-200/20 text-yellow-200 text-xs font-medium py-1.5 px-4 text-center">
+        ✦ <strong>starrmarrket</strong> • Демо-песочница — без реальных платежей, с автовыдачей тестовых ключей и модерацией лотов
+    </div>
+
+    <!-- Шапка сайта -->
+    <header class="star-card sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Логотип -->
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('catalog'); filterGame('ALL')">
+                <div class="w-9 h-9 rounded-xl lemon-btn flex items-center justify-center font-extrabold text-lg shadow-md shadow-yellow-300/20">
+                    ✦
+                </div>
+                <span class="brand-font font-bold text-xl tracking-tight text-yellow-200">starrmarrket</span>
+            </div>
+
+            <!-- Поиск -->
+            <div class="flex-1 min-w-[200px] max-w-md">
+                <input type="text" id="searchInput" oninput="filterItems()" placeholder="Поиск по играм, скинам, ключам..."
+                    class="w-full bg-[#090a0f] border border-yellow-200/15 rounded-xl px-4 py-2 text-sm text-yellow-50 placeholder-zinc-500 focus:outline-none focus:border-yellow-300 transition">
+            </div>
+
+            <!-- Навигация и кнопки -->
+            <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" id="tabCatalogBtn" onclick="switchTab('catalog')"
+                    class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-yellow-200/15 text-yellow-200 border border-yellow-200/30 transition">
+                    Витрина
+                </button>
+                <button type="button" id="tabPurchasesBtn" onclick="switchTab('purchases')"
+                    class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-[#0e1017] hover:bg-yellow-200/10 text-zinc-300 border border-yellow-200/15 transition">
+                    Мои покупки (<span id="purchasesCount">0</span>)
+                </button>
+                <button type="button" onclick="openSellModal()"
+                    class="lemon-btn text-sm font-bold px-3.5 py-2 rounded-xl transition whitespace-nowrap">
+                    + Продать
+                </button>
+                <button type="button" onclick="openLoginModal()" id="loginHeaderBtn"
+                    class="bg-[#11131c] hover:bg-yellow-200/10 text-yellow-100 border border-yellow-200/25 text-sm font-semibold px-3.5 py-2 rounded-xl transition whitespace-nowrap">
+                    Войти
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Главный баннер -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 pb-3 w-full">
+        <div class="rounded-2xl star-card p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div>
+                <span class="inline-block px-3 py-1 rounded-full bg-yellow-200/10 border border-yellow-200/25 text-yellow-200 text-xs font-semibold mb-3">
+                    ✦ Звёздный маркетплейс • Чат с продавцом • Модерация лотов
+                </span>
+                <h1 class="brand-font text-2xl sm:text-4xl font-bold mb-2 text-white">
+                    Добро пожаловать в <span class="text-yellow-200">starrmarrket</span>
+                </h1>
+                <p class="text-zinc-400 text-sm sm:text-base max-w-2xl">
+                    Тестируйте витрину цифровых товаров, общайтесь в демо-чате с продавцом, проверяйте автовыдачу ключей и удаляйте лишние лоты одной кнопкой.
+                </p>
+            </div>
+            <div class="flex gap-3 sm:gap-4 text-center shrink-0">
+                <div class="bg-[#090a0f] border border-yellow-200/15 px-4 py-3 rounded-xl">
+                    <div class="text-xl sm:text-2xl font-bold text-yellow-200">0 ₽</div>
+                    <div class="text-xs text-zinc-400">Тест оплаты</div>
+                </div>
+                <div class="bg-[#090a0f] border border-yellow-200/15 px-4 py-3 rounded-xl">
+                    <div class="text-xl sm:text-2xl font-bold text-yellow-100">24/7</div>
+                    <div class="text-xs text-zinc-400">Автовыдача</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- РАЗДЕЛ ВИТРИНЫ -->
+    <div id="catalogSection" class="flex-1 flex flex-col">
+        <!-- Фильтры и сортировка -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 w-full flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex gap-2 overflow-x-auto pb-1" id="gameFilters">
+                <button type="button" onclick="filterGame('ALL')" data-game="ALL" class="filter-btn lemon-btn px-4 py-1.5 rounded-lg text-sm font-bold transition shrink-0">Все игры</button>
+                <button type="button" onclick="filterGame('CS2')" data-game="CS2" class="filter-btn bg-[#0e1017] hover:bg-yellow-200/10 text-zinc-300 border border-yellow-200/15 px-4 py-1.5 rounded-lg text-sm font-medium transition shrink-0">CS2</button>
+                <button type="button" onclick="filterGame('Fortnite')" data-game="Fortnite" class="filter-btn bg-[#0e1017] hover:bg-yellow-200/10 text-zinc-300 border border-yellow-200/15 px-4 py-1.5 rounded-lg text-sm font-medium transition shrink-0">Fortnite</button>
+                <button type="button" onclick="filterGame('Genshin Impact')" data-game="Genshin Impact" class="filter-btn bg-[#0e1017] hover:bg-yellow-200/10 text-zinc-300 border border-yellow-200/15 px-4 py-1.5 rounded-lg text-sm font-medium transition shrink-0">Genshin Impact</button>
+                <button type="button" onclick="filterGame('Steam')" data-game="Steam" class="filter-btn bg-[#0e1017] hover:bg-yellow-200/10 text-zinc-300 border border-yellow-200/15 px-4 py-1.5 rounded-lg text-sm font-medium transition shrink-0">Steam</button>
+                <button type="button" onclick="filterGame('Telegram')" data-game="Telegram" class="filter-btn bg-[#0e1017] hover:bg-yellow-200/10 text-zinc-300 border border-yellow-200/15 px-4 py-1.5 rounded-lg text-sm font-medium transition shrink-0">Telegram</button>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <label for="sortSelect" class="text-xs text-zinc-400">Сортировка:</label>
+                <select id="sortSelect" onchange="sortItems()"
+                    class="bg-[#0e1017] border border-yellow-200/20 rounded-xl px-3 py-1.5 text-sm text-yellow-100 focus:outline-none focus:border-yellow-300">
+                    <option value="default">Сначала новые</option>
+                    <option value="price_asc">Цена: по возрастанию</option>
+                    <option value="price_desc">Цена: по убыванию</option>
+                    <option value="rating_desc">Рейтинг продавца</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- Сетка лотов -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex-1 w-full">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" id="itemsGrid">
+                {% for item in items %}
+                <div class="item-card star-card rounded-2xl p-5 flex flex-col justify-between transition duration-200 star-card-hover"
+                     data-id="{{ item.id }}"
+                     data-game="{{ item.game }}"
+                     data-category="{{ item.category }}"
+                     data-title="{{ item.title | lower }}"
+                     data-raw-title="{{ item.title }}"
+                     data-price="{{ item.price }}"
+                     data-seller="{{ item.seller }}"
+                     data-rating="{{ item.rating }}"
+                     data-badge="{{ item.badge or '' }}"
+                     data-description="{{ item.description }}"
+                     data-order="{{ loop.index }}">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-yellow-200/10 text-yellow-200 border border-yellow-200/15">
+                                {{ item.game }} • {{ item.category }}
+                            </span>
+                            <div class="flex items-center gap-1.5">
+                                {% if item.badge %}
+                                <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-zinc-900 text-yellow-100 border border-yellow-200/20">
+                                    ✦ {{ item.badge }}
+                                </span>
+                                {% endif %}
+                                <button type="button" title="Удалить лот (модерация)"
+                                    class="delete-btn text-xs px-2 py-1 rounded-md bg-red-500/10 hover:bg-red-500/25 text-red-300 border border-red-400/20 transition"
+                                    data-id="{{ item.id }}">
+                                    Удалить
+                                </button>
+                            </div>
+                        </div>
+
+                        <h3 class="font-bold text-lg leading-snug mb-2 text-white">{{ item.title }}</h3>
+                        <p class="text-xs text-zinc-400 line-clamp-2 mb-4">{{ item.description }}</p>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between text-xs text-zinc-400 border-t border-yellow-200/10 pt-3 mb-4">
+                            <div class="flex items-center gap-2">
+                                <div class="w-6 h-6 rounded-full lemon-btn flex items-center justify-center font-bold text-[11px]">
+                                    {{ item.seller[0] }}
+                                </div>
+                                <span class="text-zinc-200">{{ item.seller }}</span>
+                            </div>
+                            <span class="text-yellow-200 font-semibold">★ {{ item.rating }}</span>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <div class="text-xs text-zinc-400">Цена (демо)</div>
+                                <div class="text-xl font-extrabold text-yellow-200">{{ item.price }} ₽</div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button"
+                                    class="details-btn bg-[#12141e] hover:bg-yellow-200/10 text-yellow-100 border border-yellow-200/25 font-semibold px-3.5 py-2.5 rounded-xl text-xs transition"
+                                    data-id="{{ item.id }}">
+                                    Чат и инфо
+                                </button>
+                                <button type="button"
+                                    class="buy-btn lemon-btn font-bold px-4 py-2.5 rounded-xl text-sm transition"
+                                    data-id="{{ item.id }}"
+                                    data-title="{{ item.title }}"
+                                    data-price="{{ item.price }}">
+                                    Купить
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div id="emptyState" class="hidden text-center py-14 text-zinc-400 text-sm">
+                По вашему запросу ничего не найдено. Измените фильтр или добавьте новый лот.
+            </div>
+        </main>
+    </div>
+
+    <!-- РАЗДЕЛ «МОИ ПОКУПКИ» -->
+    <section id="purchasesSection" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
+        <div class="star-card rounded-2xl p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div>
+                    <h2 class="brand-font text-2xl font-bold text-yellow-200">Мои демо-покупки</h2>
+                    <p class="text-xs text-zinc-400 mt-1">Ключи сохраняются в локальном хранилище этого браузера</p>
+                </div>
+                <button type="button" onclick="clearPurchases()"
+                    class="text-xs px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-yellow-200/15 transition">
+                    Очистить историю
+                </button>
+            </div>
+            <div id="purchasesList" class="space-y-3"></div>
+        </div>
+    </section>
+
+    <!-- МОДАЛЬНОЕ ОКНО ПОКУПКИ -->
+    <div id="buyModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-50 p-4">
+        <div class="star-card max-w-md w-full rounded-2xl p-6">
+            <h3 class="brand-font text-xl font-bold mb-2 text-yellow-200">Оформление демо-заказа</h3>
+            <p id="modalItemTitle" class="text-sm text-zinc-200 mb-4"></p>
+
+            <div id="paymentStep">
+                <div class="bg-[#090a0f] border border-yellow-200/15 p-4 rounded-xl mb-4 flex justify-between items-center">
+                    <span class="text-sm text-zinc-400">К оплате (тестовый счёт):</span>
+                    <span id="modalItemPrice" class="text-xl font-extrabold text-yellow-200"></span>
+                </div>
+                <button type="button" onclick="confirmDemoPayment()"
+                    class="w-full lemon-btn font-bold py-3 rounded-xl transition mb-2">
+                    Симулировать оплату (Бесплатно)
+                </button>
+            </div>
+
+            <div id="resultStep" class="hidden">
+                <div class="bg-yellow-200/10 border border-yellow-200/35 rounded-xl p-4 mb-4">
+                    <div class="text-yellow-200 font-bold text-sm mb-1">✦ Товар автоматически выдан!</div>
+                    <code id="deliveryKey" class="block bg-black/60 p-2.5 rounded text-xs text-yellow-100 select-all break-all"></code>
+                </div>
+            </div>
+
+            <button type="button" onclick="closeBuyModal()"
+                class="w-full bg-[#11131c] hover:bg-zinc-800 text-zinc-300 border border-yellow-200/15 font-medium py-2.5 rounded-xl text-sm transition">
+                Закрыть
+            </button>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО ПОДРОБНОСТЕЙ И ЧАТА С ПРОДАВЦОМ -->
+    <div id="detailsModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-50 p-4">
+        <div class="star-card max-w-lg w-full rounded-2xl p-6 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-3 mb-3">
+                <div>
+                    <span id="detailMeta" class="text-xs font-semibold text-yellow-200"></span>
+                    <h3 id="detailTitle" class="brand-font text-xl font-bold text-white mt-1"></h3>
+                </div>
+                <button type="button" onclick="closeDetailsModal()" class="text-zinc-400 hover:text-yellow-200 text-lg px-2">✕</button>
+            </div>
+
+            <p id="detailDescription" class="text-sm text-zinc-300 bg-[#090a0f] border border-yellow-200/15 rounded-xl p-3.5 mb-4"></p>
+
+            <div class="flex items-center justify-between text-xs text-zinc-400 mb-4">
+                <span>Продавец: <strong id="detailSeller" class="text-yellow-100"></strong> (★ <span id="detailRating"></span>)</span>
+                <span id="detailPrice" class="text-lg font-extrabold text-yellow-200"></span>
+            </div>
+
+            <!-- Демо-чат с продавцом -->
+            <div class="border-t border-yellow-200/15 pt-4 mb-4">
+                <div class="text-xs font-semibold text-yellow-200 mb-2">Чат с продавцом (демо)</div>
+                <div id="chatMessages" class="bg-[#090a0f] border border-yellow-200/15 rounded-xl p-3 h-40 overflow-y-auto space-y-2 text-xs mb-2.5"></div>
+                <div class="flex gap-2">
+                    <input id="chatInput" type="text" placeholder="Написать продавцу..."
+                        class="flex-1 bg-[#090a0f] border border-yellow-200/20 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-yellow-300">
+                    <button type="button" onclick="sendChatMessage()"
+                        class="lemon-btn font-bold px-4 py-2 rounded-xl text-xs transition">
+                        Отправить
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex gap-2">
+                <button type="button" id="detailBuyBtn" class="flex-1 lemon-btn font-bold py-2.5 rounded-xl text-sm transition">
+                    Купить сейчас
+                </button>
+                <button type="button" onclick="closeDetailsModal()"
+                    class="px-4 py-2.5 rounded-xl bg-[#11131c] hover:bg-zinc-800 text-zinc-300 border border-yellow-200/15 text-sm">
+                    Закрыть
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО ДОБАВЛЕНИЯ ТОВАРА -->
+    <div id="sellModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-50 p-4">
+        <div class="star-card max-w-md w-full rounded-2xl p-6">
+            <h3 class="brand-font text-xl font-bold mb-4 text-yellow-200">Добавить демо-лот в starrmarrket</h3>
+            <div class="space-y-3 mb-5">
+                <input id="newTitle" type="text" placeholder="Название товара (например: 5000 Звёзд)"
+                    class="w-full bg-[#090a0f] border border-yellow-200/20 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                <select id="newGame" class="w-full bg-[#090a0f] border border-yellow-200/20 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                    <option value="CS2">CS2</option>
+                    <option value="Fortnite">Fortnite</option>
+                    <option value="Genshin Impact">Genshin Impact</option>
+                    <option value="Steam">Steam</option>
+                    <option value="Telegram">Telegram</option>
+                </select>
+                <input id="newCategory" type="text" placeholder="Категория (Аккаунты, Валюта, Ключи)"
+                    class="w-full bg-[#090a0f] border border-yellow-200/20 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                <input id="newPrice" type="number" min="1" placeholder="Цена в рублях (например: 490)"
+                    class="w-full bg-[#090a0f] border border-yellow-200/20 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                <textarea id="newDescription" rows="2" placeholder="Короткое описание лота (необязательно)"
+                    class="w-full bg-[#090a0f] border border-yellow-200/20 rounded-xl px-3.5 py-2.5 text-sm text-white"></textarea>
+            </div>
+            <div class="flex gap-2">
+                <button type="button" onclick="submitNewItem()" class="flex-1 lemon-btn font-bold py-2.5 rounded-xl text-sm">Опубликовать</button>
+                <button type="button" onclick="closeSellModal()" class="flex-1 bg-[#11131c] hover:bg-zinc-800 text-zinc-300 border border-yellow-200/15 py-2.5 rounded-xl text-sm">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО ВХОДА (БЕЗ АУТЕНТИФИКАЦИИ, ДЛЯ ВИДА) -->
+    <div id="loginModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-50 p-4">
+        <div class="star-card max-w-sm w-full rounded-2xl p-6">
+            <h3 class="brand-font text-xl font-bold mb-1 text-yellow-200">Вход в аккаунт</h3>
+            <p class="text-xs text-zinc-400 mb-4">Демо-форма «для вида» — пароль никуда не отправляется и не проверяется.</p>
+            <div class="space-y-3 mb-5">
+                <div>
+                    <label class="block text-xs text-zinc-400 mb-1">Логин или никнейм</label>
+                    <input id="loginUsername" type="text" placeholder="Например: StarPlayer"
+                        class="w-full bg-[#090a0f] border border-yellow-200/20 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-yellow-300">
+                </div>
+                <div>
+                    <label class="block text-xs text-zinc-400 mb-1">Пароль</label>
+                    <input id="loginPassword" type="password" placeholder="••••••••"
+                        class="w-full bg-[#090a0f] border border-yellow-200/20 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-yellow-300">
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button type="button" onclick="submitFakeLogin()" class="flex-1 lemon-btn font-bold py-2.5 rounded-xl text-sm">Войти</button>
+                <button type="button" onclick="closeLoginModal()" class="flex-1 bg-[#11131c] hover:bg-zinc-800 text-zinc-300 border border-yellow-200/15 py-2.5 rounded-xl text-sm">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentGame = "ALL";
+        let selectedItemId = null;
+        let currentDetailCard = null;
+
+        const STORAGE_PURCHASES = "starrmarrket_demo_purchases_v1";
+        const STORAGE_CHATS = "starrmarrket_demo_chats_v1";
+        const STORAGE_USER = "starrmarrket_demo_user_v1";
+
+        function getPurchases() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_PURCHASES) || "[]"); }
+            catch { return []; }
+        }
+
+        function savePurchases(list) {
+            localStorage.setItem(STORAGE_PURCHASES, JSON.stringify(list));
+            renderPurchases();
+        }
+
+        function getChats() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_CHATS) || "{}"); }
+            catch { return {}; }
+        }
+
+        function saveChats(chats) {
+            localStorage.setItem(STORAGE_CHATS, JSON.stringify(chats));
+        }
+
+        function applySavedUserLabel() {
+            const savedName = localStorage.getItem(STORAGE_USER);
+            const btn = document.getElementById("loginHeaderBtn");
+            if (savedName) {
+                btn.textContent = `✦ ${savedName}`;
+            } else {
+                btn.textContent = "Войти";
+            }
+        }
+
+        function switchTab(tab) {
+            const catalogSection = document.getElementById("catalogSection");
+            const purchasesSection = document.getElementById("purchasesSection");
+            const tabCatalogBtn = document.getElementById("tabCatalogBtn");
+            const tabPurchasesBtn = document.getElementById("tabPurchasesBtn");
+
+            if (tab === "purchases") {
+                catalogSection.classList.add("hidden");
+                purchasesSection.classList.remove("hidden");
+                tabPurchasesBtn.classList.add("bg-yellow-200/15", "text-yellow-200", "border-yellow-200/30");
+                tabCatalogBtn.classList.remove("bg-yellow-200/15", "text-yellow-200", "border-yellow-200/30");
+                renderPurchases();
+            } else {
+                purchasesSection.classList.add("hidden");
+                catalogSection.classList.remove("hidden");
+                tabCatalogBtn.classList.add("bg-yellow-200/15", "text-yellow-200", "border-yellow-200/30");
+                tabPurchasesBtn.classList.remove("bg-yellow-200/15", "text-yellow-200", "border-yellow-200/30");
+            }
+        }
+
+        function renderPurchases() {
+            const list = getPurchases();
+            document.getElementById("purchasesCount").textContent = list.length;
+            const container = document.getElementById("purchasesList");
+
+            if (!list.length) {
+                container.innerHTML = `<div class="text-sm text-zinc-400 py-8 text-center">Пока нет покупок. Нажмите «Купить» на любом лоте, чтобы получить демо-ключ.</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map((p) => {
+                const safeTitle = escapeHtml(p.title);
+                const safeKey = escapeHtml(p.delivery_data);
+                const safeDate = escapeHtml(p.date);
+                return `
+                    <div class="bg-[#090a0f] border border-yellow-200/15 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <div class="text-xs text-zinc-400">${safeDate} • ${Number(p.price)} ₽</div>
+                            <div class="font-bold text-white text-sm mt-0.5">${safeTitle}</div>
+                            <code class="inline-block mt-2 text-xs bg-yellow-200/10 text-yellow-200 px-2.5 py-1 rounded break-all">${safeKey}</code>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function clearPurchases() {
+            localStorage.removeItem(STORAGE_PURCHASES);
+            renderPurchases();
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;");
+        }
+
+        // Привязка кнопок на карточках
+        document.querySelectorAll(".buy-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                simulateBuy(btn.dataset.id, btn.dataset.title, btn.dataset.price);
+            });
+        });
+
+        document.querySelectorAll(".details-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const card = document.querySelector(`.item-card[data-id="${btn.dataset.id}"]`);
+                if (card) openDetailsModal(card);
+            });
+        });
+
+        document.querySelectorAll(".delete-btn").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+                await deleteItem(btn.dataset.id);
+            });
+        });
+
+        async function deleteItem(itemId) {
+            try {
+                const res = await fetch(`/api/items/${itemId}`, { method: "DELETE" });
+                const data = await res.json();
+                if (!res.ok || data.status !== "success") {
+                    throw new Error(data.message || "Не удалось удалить лот");
+                }
+                const card = document.querySelector(`.item-card[data-id="${itemId}"]`);
+                if (card) card.remove();
+                filterItems();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        function filterGame(game) {
+            currentGame = game;
+            document.querySelectorAll(".filter-btn").forEach((btn) => {
+                const isActive = btn.dataset.game === game;
+                btn.classList.toggle("lemon-btn", isActive);
+                btn.classList.toggle("font-bold", isActive);
+                btn.classList.toggle("bg-[#0e1017]", !isActive);
+                btn.classList.toggle("text-zinc-300", !isActive);
+                btn.classList.toggle("border", !isActive);
+                btn.classList.toggle("border-yellow-200/15", !isActive);
+            });
+            filterItems();
+        }
+
+        function filterItems() {
+            const query = document.getElementById("searchInput").value.trim().toLowerCase();
+            let visibleCount = 0;
+
+            document.querySelectorAll(".item-card").forEach((card) => {
+                const matchGame = currentGame === "ALL" || card.dataset.game === currentGame;
+                const matchQuery = !query ||
+                    card.dataset.title.includes(query) ||
+                    card.dataset.game.toLowerCase().includes(query) ||
+                    card.dataset.seller.toLowerCase().includes(query);
+                const show = matchGame && matchQuery;
+                card.style.display = show ? "flex" : "none";
+                if (show) visibleCount++;
+            });
+
+            document.getElementById("emptyState").classList.toggle("hidden", visibleCount > 0);
+        }
+
+        function sortItems() {
+            const mode = document.getElementById("sortSelect").value;
+            const grid = document.getElementById("itemsGrid");
+            const cards = Array.from(grid.querySelectorAll(".item-card"));
+
+            cards.sort((a, b) => {
+                if (mode === "price_asc") return Number(a.dataset.price) - Number(b.dataset.price);
+                if (mode === "price_desc") return Number(b.dataset.price) - Number(a.dataset.price);
+                if (mode === "rating_desc") return Number(b.dataset.rating) - Number(a.dataset.rating);
+                return Number(a.dataset.order) - Number(b.dataset.order);
+            });
+
+            cards.forEach((card) => grid.appendChild(card));
+        }
+
+        function simulateBuy(id, title, price) {
+            selectedItemId = id;
+            document.getElementById("modalItemTitle").textContent = title;
+            document.getElementById("modalItemPrice").textContent = `${price} ₽`;
+            document.getElementById("paymentStep").classList.remove("hidden");
+            document.getElementById("resultStep").classList.add("hidden");
+            document.getElementById("buyModal").classList.replace("hidden", "flex");
+        }
+
+        async function confirmDemoPayment() {
+            try {
+                const res = await fetch(`/api/buy/${selectedItemId}`, { method: "POST" });
+                const data = await res.json();
+                if (!res.ok || data.status !== "success") {
+                    throw new Error(data.message || "Ошибка демо-выдачи");
+                }
+                document.getElementById("paymentStep").classList.add("hidden");
+                document.getElementById("resultStep").classList.remove("hidden");
+                document.getElementById("deliveryKey").textContent = data.delivery_data;
+
+                const list = getPurchases();
+                list.unshift({
+                    id: `${Date.now()}-${selectedItemId}`,
+                    title: document.getElementById("modalItemTitle").textContent,
+                    price: document.getElementById("modalItemPrice").textContent.replace(" ₽", ""),
+                    delivery_data: data.delivery_data,
+                    date: new Date().toLocaleString("ru-RU")
+                });
+                savePurchases(list);
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        function closeBuyModal() {
+            document.getElementById("buyModal").classList.replace("flex", "hidden");
+        }
+
+        // Подробности + чат с продавцом
+        function openDetailsModal(card) {
+            currentDetailCard = card;
+            const id = card.dataset.id;
+            document.getElementById("detailMeta").textContent = `${card.dataset.game} • ${card.dataset.category}`;
+            document.getElementById("detailTitle").textContent = card.dataset.rawTitle;
+            document.getElementById("detailDescription").textContent = card.dataset.description;
+            document.getElementById("detailSeller").textContent = card.dataset.seller;
+            document.getElementById("detailRating").textContent = card.dataset.rating;
+            document.getElementById("detailPrice").textContent = `${card.dataset.price} ₽`;
+
+            const buyBtn = document.getElementById("detailBuyBtn");
+            buyBtn.onclick = () => {
+                closeDetailsModal();
+                simulateBuy(id, card.dataset.rawTitle, card.dataset.price);
+            };
+
+            renderChat(id, card.dataset.seller);
+            document.getElementById("detailsModal").classList.replace("hidden", "flex");
+        }
+
+        function closeDetailsModal() {
+            document.getElementById("detailsModal").classList.replace("flex", "hidden");
+        }
+
+        function renderChat(itemId, sellerName) {
+            const chats = getChats();
+            const box = document.getElementById("chatMessages");
+            if (!chats[itemId] || !chats[itemId].length) {
+                chats[itemId] = [
+                    { sender: sellerName, text: "Привет! Демо-лот в наличии, можно протестировать покупку или задать вопрос." }
+                ];
+                saveChats(chats);
+            }
+
+            box.innerHTML = chats[itemId].map((m) => `
+                <div class="bg-[#11131c] border border-yellow-200/10 rounded-lg px-3 py-2">
+                    <span class="font-bold text-yellow-200">${escapeHtml(m.sender)}:</span>
+                    <span class="text-zinc-200 ml-1">${escapeHtml(m.text)}</span>
+                </div>
+            `).join("");
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendChatMessage() {
+            if (!currentDetailCard) return;
+            const input = document.getElementById("chatInput");
+            const text = input.value.trim();
+            if (!text) return;
+
+            const itemId = currentDetailCard.dataset.id;
+            const sellerName = currentDetailCard.dataset.seller;
+            const userName = localStorage.getItem(STORAGE_USER) || "Вы";
+            const chats = getChats();
+            if (!chats[itemId]) chats[itemId] = [];
+
+            chats[itemId].push({ sender: userName, text });
+            chats[itemId].push({
+                sender: sellerName,
+                text: "Принял сообщение (демо-ответ продавца в starrmarrket)."
+            });
+            saveChats(chats);
+            input.value = "";
+            renderChat(itemId, sellerName);
+        }
+
+        // Добавление лота
+        function openSellModal() {
+            document.getElementById("sellModal").classList.replace("hidden", "flex");
+        }
+
+        function closeSellModal() {
+            document.getElementById("sellModal").classList.replace("flex", "hidden");
+        }
+
+        async function submitNewItem() {
+            const rawPrice = parseInt(document.getElementById("newPrice").value, 10);
+            const payload = {
+                title: document.getElementById("newTitle").value.trim() || "Тестовый звёздный лот",
+                game: document.getElementById("newGame").value,
+                category: document.getElementById("newCategory").value.trim() || "Разное",
+                price: Number.isFinite(rawPrice) && rawPrice > 0 ? rawPrice : 100,
+                description: document.getElementById("newDescription").value.trim(),
+                seller: localStorage.getItem(STORAGE_USER) || "StarUser"
+            };
+
+            try {
+                const res = await fetch("/api/add", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error("Не удалось добавить лот");
+                location.reload();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        // Модалка входа «для вида»
+        function openLoginModal() {
+            const saved = localStorage.getItem(STORAGE_USER) || "";
+            document.getElementById("loginUsername").value = saved;
+            document.getElementById("loginPassword").value = "";
+            document.getElementById("loginModal").classList.replace("hidden", "flex");
+        }
+
+        function closeLoginModal() {
+            document.getElementById("loginModal").classList.replace("flex", "hidden");
+        }
+
+        function submitFakeLogin() {
+            const name = document.getElementById("loginUsername").value.trim() || "StarGuest";
+            localStorage.setItem(STORAGE_USER, name);
+            applySavedUserLabel();
+            closeLoginModal();
+        }
+
+        applySavedUserLabel();
+        renderPurchases();
+    </script>
+</body>
+</html>
